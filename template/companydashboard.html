@@ -1,0 +1,33 @@
+{% import '_ui.html' as ui %}
+{% set me = companies | selectattr('user_id', 'equalto', session.get('user_id')) | first | default(none) %}
+<div class="container">
+{% if not me %}
+  <div class="page-head"><div><h1>Add your company details</h1><p>Students see these details with every drive you post.</p></div>
+  <a class="btn btn-primary" href="{{ url_for('company_profile') }}">Add details</a></div>
+{% else %}
+  <div class="page-head">
+    <div><h1>{{ me.company_name }}</h1><p>{{ me.company_website }}, {{ me.company_mail }}, HR contact {{ me.company_HR_contact }}</p></div>
+    <div class="actions"><a class="btn btn-outline-secondary" href="{{ url_for('update_company_profile', company_id=me.company_id) }}">Edit details</a><a class="btn btn-primary" href="{{ url_for('placement_drive') }}">Post a drive</a></div>
+  </div>
+  <section class="block">
+    <header><h2>Your drives</h2><span class="muted">Students see a drive after the admin approves it</span></header>
+    <table class="data">
+      <thead><tr><th>Job</th><th>Where</th><th>Last date</th><th>Applicants</th><th>Status</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+      <tbody>
+      {% for drive in me.placement_drives %}
+        <tr>
+          <td>{{ drive.job_title }}<small>{{ drive.elegibility_criteria }}</small></td>
+          <td data-label="Where">{{ drive.job_location }}<small> {{ ui.mode(drive.job_mode) }}</small></td>
+          <td data-label="Last date">{{ ui.day(drive.drive_date) }}</td>
+          <td data-label="Applicants"><a href="{{ url_for('company_drives') }}">{{ drive.applications | length }}</a></td>
+          <td>{{ ui.drive_state(drive) }}</td>
+          <td><div class="actions"><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('update_placement_drive', placement_drive_id=drive.placement_drive_id) }}">Edit</a><form action="{{ url_for('delete_placement_drive', placement_drive_id=drive.placement_drive_id) }}" method="post" data-ask="Delete the drive for {{ drive.job_title }}? This cannot be undone."><button type="submit" class="btn btn-sm btn-link text-danger">Delete</button></form></div></td>
+        </tr>
+      {% else %}
+        <tr><td class="none" colspan="6">Nothing posted yet. Post your first drive and it goes to the admin for approval.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+{% endif %}
+</div>

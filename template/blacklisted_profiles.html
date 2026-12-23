@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% import '_ui.html' as ui %}
+
+{% block title %}Blacklist - Job Khojo{% endblock %}
+
+{% block content %}
+<div class="container"><a class="back" href="{{ url_for('home') }}">Back to dashboard</a><div class="page-head"><div><h1>Blacklist</h1><p>These accounts cannot log in until you restore them.</p></div></div>
+<section class="block"><table class="data">
+  <thead><tr><th>Name</th><th>Role</th><th>Contact</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+  <tbody>
+  {% for u in users %}
+    {% set s = u.student_profile %}{% set c = u.company_profile %}
+    <tr>
+      <td>{{ ui.name(s) if s else c.company_name if c else u.user_name }}<small>{{ s.student_course ~ ', ' ~ s.student_college if s else c.company_description if c else 'No profile yet' }}</small></td>
+      <td data-label="Role">{{ u.user_role }}</td>
+      <td>{{ u.user_mail }}<small> {{ s.student_contact if s else c.company_HR_contact if c }}</small></td>
+      <td><div class="actions"><form action="{{ url_for('remove_blacklist', user_id=u.user_id) }}" method="post"><button type="submit" class="btn btn-sm btn-outline-secondary">Restore</button></form>
+      {% if s or c %}<form action="{{ url_for('delete_student' if s else 'delete_company', user_id=u.user_id) }}" method="post" data-ask="Delete the profile of {{ u.user_name }}? This cannot be undone."><button type="submit" class="btn btn-sm btn-link text-danger">Delete profile</button></form>{% endif %}</div></td>
+    </tr>
+  {% else %}<tr><td class="none" colspan="4">No one is blacklisted.</td></tr>{% endfor %}
+  </tbody></table></section></div>
+{% endblock %}

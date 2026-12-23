@@ -1,0 +1,29 @@
+{% set roles = session.get('user_role') or [] %}
+{% macro link(to, text) %}<a class="nav-link{{ ' active' if request.endpoint == to }}" href="{{ url_for(to) }}">{{ text }}</a>{% endmacro %}
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="{{ url_for('home') }}">Job Khojo</a>
+    {% if not session.get('user_email') %}
+    <div class="d-flex gap-4">{{ link('login', 'Log in') }}{{ link('register', 'Register') }}</div>
+    {% else %}
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false">Menu</button>
+    <div class="collapse navbar-collapse" id="menu">
+      <div class="navbar-nav me-auto gap-lg-2 ms-lg-3">
+        {% if 'Admin' in roles %}
+          {{ link('home', 'Dashboard') }}{{ link('approve_users', 'New companies') }}{{ link('approve_drives', 'New drives') }}{{ link('viewdrive', 'Applications') }}{{ link('blacklisted_profiles', 'Blacklist') }}
+        {% elif 'Student' in roles %}
+          {{ link('home', 'Jobs') }}{{ link('applied_drives', 'My applications') }}
+        {% else %}
+          {{ link('home', 'My drives') }}{{ link('company_drives', 'Applicants') }}
+        {% endif %}
+      </div>
+      <form class="d-flex gap-2" role="search" action="/search" method="POST">
+        {% set hint = 'Name, company or job' if 'Admin' in roles else 'Job or company' if 'Student' in roles else 'Student or college' %}
+        <input class="form-control" type="search" name="search" placeholder="{{ hint }}" aria-label="Search" required>
+        <button class="btn btn-outline-secondary" type="submit">Search</button>
+      </form>
+      <div class="navbar-nav ms-lg-3">{{ link('logout', 'Log out') }}</div>
+    </div>
+    {% endif %}
+  </div>
+</nav>

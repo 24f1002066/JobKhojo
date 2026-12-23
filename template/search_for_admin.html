@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% import '_ui.html' as ui %}
+
+{% block title %}Search - Job Khojo{% endblock %}
+
+{% block content %}
+<div class="container"><a class="back" href="{{ url_for('home') }}">Back to dashboard</a><div class="page-head"><div><h1>Results for &ldquo;{{ request.form.get("search", "") }}&rdquo;</h1></div></div>
+<section class="block"><header><h2>Students</h2><span>{{ students | length }} found</span></header>
+<table class="data"><tbody>
+{% for s in students %}<tr><td>{{ ui.name(s) }}<small>{{ s.student_course }}, {{ s.student_college }}</small></td><td><div class="actions"><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('search_aviewstudents', user_id=s.user_id) }}">View</a></div></td></tr>
+{% else %}<tr><td class="none">Nothing matched in this list.</td></tr>{% endfor %}
+</tbody></table></section>
+<section class="block"><header><h2>Companies</h2><span>{{ companies | length }} found</span></header>
+<table class="data"><tbody>
+{% for c in companies %}<tr><td>{{ c.company_name }}<small>{{ c.company_description }}</small></td><td><div class="actions"><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('search_aviewcompany', user_id=c.user_id) }}">View</a></div></td></tr>
+{% else %}<tr><td class="none">Nothing matched in this list.</td></tr>{% endfor %}
+</tbody></table></section>
+<section class="block"><header><h2>Drives</h2><span>{{ drives | length }} found</span></header>
+<table class="data"><tbody>
+{% for d in drives %}<tr><td>{{ d.job_title }}<small>{{ d.company_name }}, {{ d.job_location }}</small></td><td><div class="actions"><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('search_aviewdrive', placement_drive_id=d.placement_drive_id) }}">View</a></div></td></tr>
+{% else %}<tr><td class="none">Nothing matched in this list.</td></tr>{% endfor %}
+</tbody></table></section>
+<section class="block"><header><h2>User accounts</h2><span>{{ users | length }} found</span></header>
+<table class="data"><tbody>
+{% for u in users %}<tr><td>{{ u.user_name }}<small>{{ u.user_role }}, {{ u.user_mail }}</small></td><td><div class="actions"><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('search_viewusers', user_id=u.user_id) }}">View</a></div></td></tr>
+{% else %}<tr><td class="none">Nothing matched in this list.</td></tr>{% endfor %}
+</tbody></table></section></div>
+{% endblock %}

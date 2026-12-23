@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% import '_ui.html' as ui %}
+
+{% block title %}New companies - Job Khojo{% endblock %}
+
+{% block content %}
+<div class="container"><a class="back" href="{{ url_for('home') }}">Back to dashboard</a><div class="page-head"><div><h1>New companies</h1><p>A company can log in only after you approve it.</p></div></div>
+<section class="block"><table class="data">
+  <thead><tr><th>Company</th><th>Email</th><th>User ID</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+  <tbody>
+  {% for c in clients if c.user_role == 'Company' and not c.is_approved %}
+    <tr><td>{{ c.user_name }}</td><td>{{ c.user_mail }}</td><td data-label="User ID">{{ c.user_id }}</td>
+    <td><div class="actions"><form action="{{ url_for('approve_user', user_id=c.user_id) }}" method="post"><button type="submit" class="btn btn-sm btn-primary">Approve</button></form><form action="{{ url_for('reject_user', user_id=c.user_id) }}" method="post" data-ask="Reject {{ c.user_name }}? Their account is removed."><button type="submit" class="btn btn-sm btn-link text-danger">Reject</button></form></div></td></tr>
+  {% else %}<tr><td class="none" colspan="4">No companies are waiting.</td></tr>{% endfor %}
+  </tbody></table></section></div>
+{% endblock %}

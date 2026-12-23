@@ -1,0 +1,32 @@
+{% import '_ui.html' as ui %}
+{% set me = students | selectattr('user_id', 'equalto', session.get('user_id')) | first | default(none) %}
+{% set open = drives | selectattr('is_approved') | selectattr('status', 'equalto', 'open') | list %}
+<div class="container">
+  <div class="page-head"><div><h1>Open drives</h1>
+  <p>{{ ui.count(open | length, 'drive', 'drives') }} you can apply to</p></div></div>
+  <div class="with-side">
+    <div class="jobs">
+      {% for drive in open %}
+        {% call ui.notice(drive) %}{% if me %}<form action="{{ url_for('apply_job', placement_drive_id=drive.placement_drive_id) }}" method="post"><button type="submit" class="btn btn-primary" aria-label="Apply for {{ drive.job_title }}">Apply</button></form>{% endif %}{% endcall %}
+      {% else %}
+        {{ ui.empty('No open drives right now', 'New drives show up here after the admin approves them.') }}
+      {% endfor %}
+    </div>
+    <aside class="side-box{{ ' first' if not me }}">
+      {% if me %}
+      <h2>{{ ui.name(me) }}</h2>
+      <dl class="details">
+        <dt>Course</dt><dd>{{ me.student_course }}</dd>
+        <dt>College</dt><dd>{{ me.student_college }}</dd>
+        <dt>Graduation year</dt><dd>{{ me.graduation_year }}</dd>
+        <dt>Resume</dt><dd>{% if me.resume_url %}<a href="{{ url_for('view_resume', student_id=me.student_id) }}" target="_blank">Open PDF</a>{% else %}Not added{% endif %}</dd>
+      </dl>
+      <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('update_student_profile', student_id=me.student_id) }}">Edit profile</a>
+      {% else %}
+      <h2>Add your profile</h2>
+      <p class="muted mt-2">You need a profile before you can apply. Companies see it with your application.</p>
+      <a class="btn btn-primary" href="{{ url_for('student_profile') }}">Add profile</a>
+      {% endif %}
+    </aside>
+  </div>
+</div>

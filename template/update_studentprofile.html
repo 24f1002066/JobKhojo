@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% import '_ui.html' as ui %}
+
+{% block title %}Edit your profile - Job Khojo{% endblock %}
+
+{% block content %}
+<div class="container"><a class="back" href="{{ url_for('home') }}">Back to dashboard</a><div class="page-head"><div><h1>Edit your profile</h1></div></div>
+<form class="form-page" action="/update_student_profile/{{ student_profile.student_id }}" method="post" enctype="multipart/form-data">
+  <div class="row g-3">{{ ui.student_fields(student_profile) }}</div>
+  <div class="actions"><button class="btn btn-primary" type="submit">Save changes</button><a class="btn btn-outline-secondary" href="{{ url_for('home') }}">Cancel</a></div>
+</form></div>
+{% endblock %}

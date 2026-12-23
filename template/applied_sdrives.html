@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% import '_ui.html' as ui %}
+
+{% block title %}My applications - Job Khojo{% endblock %}
+
+{% block content %}
+<div class="container"><a class="back" href="{{ url_for('home') }}">Back to dashboard</a><div class="page-head"><div><h1>My applications</h1></div></div>
+<section class="block">
+  <table class="data">
+    <thead><tr><th>Job</th><th>Where</th><th>Applied on</th><th>Drive</th><th>Result</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+    <tbody>
+    {% for app in applications if app.placement_drive %}
+      {% set d = app.placement_drive %}
+      <tr>
+        <td>{{ d.job_title }}<small>{{ d.company_name }}</small></td>
+        <td data-label="Where">{{ d.job_location }}<small> {{ ui.mode(d.job_mode) }}</small></td>
+        <td data-label="Applied on">{{ ui.day(app.application_date) }}</td>
+        <td data-label="Drive">{{ d.status | capitalize }}<small> last date {{ ui.day(d.drive_date) }}</small></td>
+        <td>{{ ui.result(app.application_status) }}</td>
+        <td><div class="actions"><form action="{{ url_for('delete_applied_drive', application_id=app.application_id) }}" method="post" data-ask="Withdraw your application for {{ d.job_title }}?"><button type="submit" class="btn btn-sm btn-link text-danger">Withdraw</button></form></div></td>
+      </tr>
+    {% else %}
+      <tr><td class="none" colspan="6">You have not applied anywhere yet. Open drives are on the <a href="{{ url_for('home') }}">Jobs page</a>.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section></div>
+{% endblock %}

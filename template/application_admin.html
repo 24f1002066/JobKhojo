@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% import '_ui.html' as ui %}
+
+{% block title %}Applications - Job Khojo{% endblock %}
+
+{% block content %}
+<div class="container"><a class="back" href="{{ url_for('home') }}">Back to dashboard</a><div class="page-head"><div><h1>All applications</h1><p>{{ ui.count(applications | length, "application", "applications") }} across every drive.</p></div></div>
+<section class="block"><table class="data">
+  <thead><tr><th>Student</th><th>Job</th><th>Applied on</th><th>Result</th><th>Application ID</th></tr></thead>
+  <tbody>
+  {% for app in applications %}
+    <tr>
+      <td>{% if app.student %}<a href="{{ url_for('view_students', user_id=app.student.user_id) }}">{{ ui.name(app.student) }}</a>{% else %}Student {{ app.student_id }}{% endif %}</td>
+      <td>{% if app.placement_drive %}{{ app.placement_drive.job_title }}<small>{{ app.placement_drive.company_name }}</small>{% else %}Drive {{ app.placement_drive_id }}{% endif %}</td>
+      <td data-label="Applied on">{{ ui.day(app.application_date) }}</td>
+      <td>{{ ui.result(app.application_status) }}</td>
+      <td data-label="Application ID">{{ app.application_id }}</td>
+    </tr>
+  {% else %}<tr><td class="none" colspan="5">No one has applied yet.</td></tr>{% endfor %}
+  </tbody></table></section></div>
+{% endblock %}

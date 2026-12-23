@@ -1,0 +1,64 @@
+{% import '_ui.html' as ui %}
+{% set new_companies = Users | selectattr('user_role', 'equalto', 'Company') | rejectattr('is_approved') | list %}
+{% set new_drives = drives | rejectattr('is_approved') | list %}
+{% set waiting = new_companies | length + new_drives | length %}
+<div class="container">
+  <div class="page-head"><div><h1>Dashboard</h1>
+  <p>{{ ui.count(Students | length, 'student profile', 'student profiles') }}, {{ ui.count(Company | length, 'company', 'companies') }} and {{ ui.count(drives | length, 'drive', 'drives') }}</p></div></div>
+
+  {% if waiting %}
+  <section class="block">
+    <header><h2>Waiting for approval ({{ waiting }})</h2></header>
+    <table class="data">
+      <thead><tr><th>Name</th><th>Details</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+      <tbody>
+      {% for c in new_companies %}
+        <tr><td>{{ c.user_name }}<small>New company</small></td><td>{{ c.user_mail }}</td>
+        <td><div class="actions"><form action="{{ url_for('approve_user', user_id=c.user_id) }}" method="post"><button type="submit" class="btn btn-sm btn-primary">Approve</button></form><form action="{{ url_for('reject_user', user_id=c.user_id) }}" method="post" data-ask="Reject {{ c.user_name }}? Their account is removed."><button type="submit" class="btn btn-sm btn-link text-danger">Reject</button></form></div></td></tr>
+      {% endfor %}
+      {% for d in new_drives %}
+        <tr><td>{{ d.job_title }}<small>New drive from {{ d.company_name }}</small></td><td>{{ d.job_location }}, {{ ui.mode(d.job_mode) | lower }}. Last date {{ ui.day(d.drive_date) }}<small>{{ d.elegibility_criteria }}</small></td>
+        <td><div class="actions"><form action="{{ url_for('approve_drive', placement_drive_id=d.placement_drive_id) }}" method="post"><button type="submit" class="btn btn-sm btn-primary">Approve</button></form><form action="{{ url_for('delete_placement_drive', placement_drive_id=d.placement_drive_id) }}" method="post" data-ask="Delete the drive for {{ d.job_title }}?"><button type="submit" class="btn btn-sm btn-link text-danger">Delete</button></form></div></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {% endif %}
+
+  <section class="block">
+    <header><h2>Drives</h2><a href="{{ url_for('viewdrive') }}">See all applications</a></header>
+    <table class="data">
+      <thead><tr><th>Job</th><th>Where</th><th>Last date</th><th>Applicants</th><th>Status</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+      <tbody>
+      {% for d in drives | selectattr('is_approved') %}
+        <tr><td>{{ d.job_title }}<small>{{ d.company_name }}</small></td><td data-label="Where">{{ d.job_location }}<small> {{ ui.mode(d.job_mode) }}</small></td><td data-label="Last date">{{ ui.day(d.drive_date) }}</td><td data-label="Applicants">{{ d.applications | length }}</td><td>{{ ui.drive_state(d) }}</td>
+        <td><div class="actions"><form action="{{ url_for('delete_placement_drive', placement_drive_id=d.placement_drive_id) }}" method="post" data-ask="Delete the drive for {{ d.job_title }}? This cannot be undone."><button type="submit" class="btn btn-sm btn-link text-danger">Delete</button></form></div></td></tr>
+      {% else %}<tr><td class="none" colspan="6">No approved drives yet.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  {% for role, title in [('Student', 'Students'), ('Company', 'Companies')] %}
+  <section class="block">
+    <header><h2>{{ title }}</h2></header>
+    <table class="data">
+      <thead><tr><th>Name</th><th>Email</th><th>{{ 'Course' if role == 'Student' else 'Drives' }}</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+      <tbody>
+      {% for u in users if u.user_role == role and u.is_approved %}
+        {% set p = u.student_profile if role == 'Student' else u.company_profile %}
+        <tr>
+          <td>{% if not p %}{{ u.user_name }}{% elif role == 'Student' %}{{ ui.name(p) }}{% else %}{{ p.company_name }}{% endif %}</td>
+          <td>{{ u.user_mail }}</td>
+          <td>{% if not p %}<span class="muted">No profile yet</span>{% elif role == 'Student' %}{{ p.student_course }}<small> {{ p.student_college }}</small>{% else %}{{ ui.count(p.placement_drives | length, 'drive', 'drives') }}{% endif %}</td>
+          <td><div class="actions">
+            {% if p %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('view_students' if role == 'Student' else 'view_company', user_id=u.user_id) }}">View</a>{% endif %}
+            <form action="{{ url_for('blacklist_user', user_id=u.user_id) }}" method="post" data-ask="Blacklist {{ u.user_name }}? They will not be able to log in."><button type="submit" class="btn btn-sm btn-outline-secondary">Blacklist</button></form>
+            <form action="{{ url_for('delete_suser' if role == 'Student' else 'delete_cuser', user_id=u.user_id) }}" method="post" data-ask="Delete the account of {{ u.user_name }}? This cannot be undone."><button type="submit" class="btn btn-sm btn-link text-danger">Delete</button></form>
+          </div></td>
+        </tr>
+      {% else %}<tr><td class="none" colspan="4">None yet.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {% endfor %}
+</div>

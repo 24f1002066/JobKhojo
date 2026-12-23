@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% import '_ui.html' as ui %}
+
+{% block title %}Student profile - Job Khojo{% endblock %}
+
+{% block content %}
+<div class="container"><a class="back" href="{{ url_for('home') }}">Back to dashboard</a><div class="page-head"><div><h1>{{ (ui.name(students[0]) if students[0] else "Student profile") }}</h1></div></div>
+{% for student in students %}
+  {% call ui.student_card(student) %}{% endcall %}
+{% else %}
+  {{ ui.empty('Not available', 'This account does not exist, has no profile, or is blacklisted.') }}
+{% endfor %}</div>
+{% endblock %}

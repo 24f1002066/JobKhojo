@@ -1,0 +1,125 @@
+{# macros used on more than one page #}
+
+{% macro day(d) -%}
+{%- set m = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] -%}
+{%- set p = (d | string).split('-') -%}
+{%- if p | length == 3 and p[0] | length == 4 -%}{{ p[2] | int }} {{ m[p[1] | int] }} {{ p[0] }}{%- else -%}{{ d }}{%- endif -%}
+{%- endmacro %}
+
+{% macro mode(v) -%}
+{{ {'work_from_home': 'Work from home', 'on_site': 'On site', 'hybrid': 'Hybrid'}.get(v, v) }}
+{%- endmacro %}
+
+{% macro name(s) -%}
+{{ [s.student_first_name, s.student_middle_name, s.student_last_name] | select | join(' ') }}
+{%- endmacro %}
+
+{% macro result(status) %}
+{% if status == 'Accepted' %}<span class="good">Selected</span>
+{% elif status == 'Rejected' %}<span class="bad">Not selected</span>
+{% else %}Applied{% endif %}
+{% endmacro %}
+
+{% macro drive_state(d) %}
+{% if not d.is_approved %}<span class="wait">Waiting for approval</span>
+{% elif d.status == 'open' %}<span class="good">Open</span>
+{% else %}<span class="muted">Closed</span>{% endif %}
+{% endmacro %}
+
+{% macro count(n, one, many) -%}{{ n }} {{ one if n == 1 else many }}{%- endmacro %}
+
+{# one drive in the job list, the button comes from the page that calls it #}
+{% macro notice(d) %}
+<article class="job">
+  <div>
+    <h3>{{ d.job_title }}</h3>
+    <p class="place muted">{{ d.company_name }}, {{ d.job_location }} ({{ mode(d.job_mode) | lower }})</p>
+    {% if d.drive_description %}<p>{{ d.drive_description }}</p>{% endif %}
+    <dl><dt>Eligibility</dt><dd>{{ d.elegibility_criteria }}</dd></dl>
+  </div>
+  <div class="side"><div><span class="muted">Last date</span><br>{{ day(d.drive_date) }}</div>{{ caller() }}</div>
+</article>
+{% endmacro %}
+
+{% macro student_card(s) %}
+<section class="block">
+    <dl class="details">
+      <dt>Course</dt><dd>{{ s.student_course }}, {{ s.student_year_of_study }}</dd>
+      <dt>College</dt><dd>{{ s.student_college }}, {{ s.student_university }}</dd>
+      <dt>Qualification</dt><dd>{{ s.student_qualification | capitalize }}</dd>
+      <dt>Graduates in</dt><dd>{{ s.graduation_year }}</dd>
+      <dt>Email</dt><dd>{{ s.student_mail }}</dd>
+      <dt>Phone</dt><dd>{{ s.student_contact }}</dd>
+    </dl>
+  <div class="actions mt-4">
+    {% if s.resume_url %}<a class="btn btn-primary" href="{{ url_for('view_resume', student_id=s.student_id) }}" target="_blank">Open resume</a>{% else %}<span class="muted">No resume uploaded</span>{% endif %}
+    {{ caller() }}
+  </div>
+</section>
+{% endmacro %}
+
+{% macro company_card(c) %}
+<section class="block">
+    <dl class="details">
+      {% if c.company_description %}<dt>About</dt><dd>{{ c.company_description }}</dd>{% endif %}
+      <dt>Website</dt><dd>{{ c.company_website }}</dd>
+      <dt>Email</dt><dd>{{ c.company_mail }}</dd>
+      <dt>HR contact</dt><dd>{{ c.company_HR_contact }}</dd>
+    </dl>
+  <div class="actions mt-4">{{ caller() }}</div>
+</section>
+{% endmacro %}
+
+{% macro empty(title, text) %}
+<div class="py-4"><h3>{{ title }}</h3><p class="muted mb-3">{{ text }}</p>{% if caller %}{{ caller() }}{% endif %}</div>
+{% endmacro %}
+
+{# request.form keeps what was typed when the form comes back with an error #}
+{% macro field(name, label, value='', type='text', hint='', col='col-12', required=True) %}
+<div class="{{ col }}">
+  <label class="form-label" for="{{ name }}">{{ label }}</label>
+  <input class="form-control" id="{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ request.form.get(name, value or '') if type != 'password' else '' }}"{% if required %} required{% endif %}{% if hint %} aria-describedby="{{ name }}_h"{% endif %} {{ kwargs | xmlattr }}>
+  {% if hint %}<div class="form-text" id="{{ name }}_h">{{ hint }}</div>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro choose(name, label, options, value='', col='col-12') %}
+{% set now = request.form.get(name, value or '') %}
+<div class="{{ col }}">
+  <label class="form-label" for="{{ name }}">{{ label }}</label>
+  <select class="form-select" id="{{ name }}" name="{{ name }}" required>
+    <option value="">Choose</option>
+    {% for v, t in options %}<option value="{{ v }}"{% if v == now %} selected{% endif %}>{{ t }}</option>{% endfor %}
+    {% if now and now not in options | map('first') | list %}<option value="{{ now }}" selected>{{ now }}</option>{% endif %}
+  </select>
+</div>
+{% endmacro %}
+
+{% macro drive_fields(d=None) %}
+{{ field('job_title', 'Job title', d.job_title if d else '') }}
+{{ field('drive_description', 'About the job', d.drive_description if d else '', required=False, hint='What the work is, and how selection happens.') }}
+{{ field('job_location', 'Location', d.job_location if d else '', col='col-sm-6') }}
+{{ choose('job_mode', 'Mode', [('on_site', 'On site'), ('hybrid', 'Hybrid'), ('work_from_home', 'Work from home')], d.job_mode if d else '', col='col-sm-6') }}
+{{ field('elegibility_criteria', 'Who can apply', d.elegibility_criteria if d else '') }}
+{{ field('drive_date', 'Last date', d.drive_date if d else '', type='date', col='col-sm-6') }}
+{{ choose('status', 'Status', [('open', 'Open'), ('closed', 'Closed')], d.status if d else '', col='col-sm-6') }}
+{% endmacro %}
+
+{% macro student_fields(s=None) %}
+{{ field('student_first_name', 'First name', s.student_first_name if s else '', col='col-sm-4') }}
+{{ field('student_middle_name', 'Middle name', s.student_middle_name if s else '', col='col-sm-4', required=False, hint='Leave empty if none') }}
+{{ field('student_last_name', 'Last name', s.student_last_name if s else '', col='col-sm-4') }}
+{% if s %}{{ field('student_mail', 'Email', s.student_mail, type='email', col='col-sm-6') }}{% endif %}
+{{ field('student_contact', 'Phone', s.student_contact if s else '', type='tel', col='col-sm-6', hint='10 digits, no spaces', pattern='[0-9]{10}') }}
+{{ field('student_university', 'University', s.student_university if s else '', col='col-sm-6') }}
+{{ field('student_college', 'College', s.student_college if s else '', col='col-sm-6') }}
+{{ field('student_course', 'Course', s.student_course if s else '', col='col-sm-6') }}
+{{ choose('student_qualification', 'Qualification', [('senior secondary', 'Senior secondary'), ('diploma', 'Diploma'), ('bachelor', "Bachelor's degree")], s.student_qualification if s else '', col='col-sm-6') }}
+{{ choose('student_year_of_study', 'Semester', [('sem-1', 'Semester 1'), ('sem-2', 'Semester 2'), ('sem-3', 'Semester 3'), ('sem-4', 'Semester 4')], s.student_year_of_study if s else '', col='col-sm-6') }}
+{{ field('graduation_year', 'Graduation year', s.graduation_year if s else '', col='col-sm-6', inputmode='numeric', maxlength='4') }}
+<div class="col-12">
+  <label class="form-label" for="resume_file">Resume (PDF)</label>
+  <input class="form-control" id="resume_file" name="resume_file" type="file" accept=".pdf"{% if s %} aria-describedby="resume_h"{% endif %}>
+  {% if s %}<div class="form-text" id="resume_h">Leave this empty to keep your current resume.</div>{% endif %}
+</div>
+{% endmacro %}

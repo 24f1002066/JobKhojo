@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% import '_ui.html' as ui %}
+
+{% block title %}Edit company details - Job Khojo{% endblock %}
+
+{% block content %}
+<div class="container"><a class="back" href="{{ url_for('home') }}">Back to dashboard</a><div class="page-head"><div><h1>Edit company details</h1></div></div>
+<form class="form-page" action="/update_company_profile/{{ company_profile.company_id }}" method="post">
+  <div class="row g-3">{{ ui.field('company_name', 'Company name', company_profile.company_name) }}{{ ui.field('company_mail', 'Email', company_profile.company_mail, type='email') }}{{ ui.field('company_description', 'What the company does', company_profile.company_description, required=False) }}{{ ui.field('company_HR_contact', 'HR contact number', company_profile.company_HR_contact, type='tel', col='col-sm-6', maxlength='10') }}{{ ui.field('company_website', 'Website', company_profile.company_website, col='col-sm-6') }}</div>
+  <div class="actions"><button class="btn btn-primary" type="submit">Save changes</button><a class="btn btn-outline-secondary" href="{{ url_for('home') }}">Cancel</a></div>
+</form></div>
+{% endblock %}

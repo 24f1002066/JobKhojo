@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% import '_ui.html' as ui %}
+
+{% block title %}Home - Job Khojo{% endblock %}
+
+{% block content %}
+{% if not session.get('user_email') %}
+<div class="container welcome">
+  <div>
+    <h1>Campus placements for students and companies</h1>
+    <p class="lead">Companies post their placement drives. Students apply with one profile and follow the result.</p>
+    <ul>
+      <li>Every company is checked by the admin before it can post</li>
+      <li>Students add their profile and resume once</li>
+      <li>Results show up under My applications</li>
+    </ul>
+  </div>
+  <div class="side-box">
+    <h2 class="mb-3">Log in</h2>
+    <form action="/login" method="post"><div class="row g-3">
+      {{ ui.field('email', 'Email', type='email', autocomplete='email') }}
+      {{ ui.field('password', 'Password', type='password', autocomplete='current-password') }}
+      <div class="col-12"><button class="btn btn-primary w-100" type="submit">Log in</button></div>
+    </div></form>
+    <p class="mt-3">New here? <a href="{{ url_for('register') }}">Create an account</a></p>
+  </div>
+</div>
+{% elif 'Admin' in session.get('user_role') %}
+  {% include 'supremeadmin.html' %}
+{% elif 'Student' in session.get('user_role') %}
+  {% include 'studentdashboard.html' %}
+{% else %}
+  {% include 'companydashboard.html' %}
+{% endif %}
+{% endblock %}
