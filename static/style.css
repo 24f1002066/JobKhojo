@@ -92,6 +92,7 @@ main{padding-bottom:64px}
 .welcome li{margin-bottom:8px}
 
 @media (max-width:991px){
+  .navbar{position:sticky;top:0;z-index:10}
   .navbar .nav-link{padding:9px 0}
   .navbar form[role=search]{margin:8px 0}
 }
